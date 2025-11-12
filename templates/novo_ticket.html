@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Ticket - Sistema de Tickets{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-plus-circle"></i> Abrir Novo Ticket
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('novo_ticket') }}">
+                    <div class="mb-4">
+                        <label for="titulo" class="form-label">Título do Problema *</label>
+                        <input type="text" class="form-control" id="titulo" name="titulo" 
+                               placeholder="Ex: Computador não liga" required maxlength="100">
+                        <small class="form-text text-muted">Descreva brevemente o problema</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="descricao" class="form-label">Descrição Detalhada *</label>
+                        <textarea class="form-control" id="descricao" name="descricao" 
+                                  rows="6" placeholder="Descreva em detalhes o problema que você está enfrentando..." 
+                                  required></textarea>
+                        <small class="form-text text-muted">Quanto mais detalhes, melhor!</small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Dica:</strong> Após abrir o ticket, um administrador irá analisá-lo e atribuí-lo para a equipe correta.
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Voltar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Abrir Ticket
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Exemplos -->
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">
+                    <i class="bi bi-lightbulb"></i> Exemplos de Tickets
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <strong>📱 Problema com PC:</strong>
+                        <p class="small text-muted mb-0">"Computador está muito lento e travando frequentemente"</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>🖨️ Problema com Impressora:</strong>
+                        <p class="small text-muted mb-0">"Impressora não está imprimindo, papel atolado"</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>🌐 Problema de Rede:</strong>
+                        <p class="small text-muted mb-0">"Internet não funciona no meu setor"</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong>💻 Problema de Software:</strong>
+                        <p class="small text-muted mb-0">"Não consigo acessar o sistema interno"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

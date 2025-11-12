@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Equipes - Sistema de Tickets{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>
+            <i class="bi bi-people"></i> Equipes de TI
+        </h1>
+        <p class="text-muted">Conheça as equipes que resolvem os tickets</p>
+    </div>
+</div>
+
+<div class="row">
+    {% for equipe in equipes %}
+    <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    {% if equipe.tipo.value == 'PC' %}
+                    <i class="bi bi-pc-display text-primary" style="font-size: 3rem;"></i>
+                    {% elif equipe.tipo.value == 'Impressora' %}
+                    <i class="bi bi-printer text-info" style="font-size: 3rem;"></i>
+                    {% elif equipe.tipo.value == 'Rede' %}
+                    <i class="bi bi-router text-success" style="font-size: 3rem;"></i>
+                    {% elif equipe.tipo.value == 'Software' %}
+                    <i class="bi bi-code-slash text-warning" style="font-size: 3rem;"></i>
+                    {% endif %}
+                </div>
+                
+                <h5 class="card-title">Equipe {{ equipe.tipo.value }}</h5>
+                
+                <hr>
+                
+                <p class="text-muted mb-2">
+                    <i class="bi bi-people"></i> <strong>Membros:</strong>
+                </p>
+                
+                {% if equipe.funcionarios %}
+                <ul class="list-unstyled">
+                    {% for funcionario in equipe.funcionarios %}
+                    <li class="mb-2">
+                        <span class="badge bg-light text-dark">
+                            <i class="bi bi-person"></i> {{ funcionario.nome }}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted small">Nenhum membro ainda</p>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <span class="badge bg-primary">
+                        {{ equipe.funcionarios|length }} membro(s)
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card mt-4">
+    <div class="card-header bg-light">
+        <h6 class="mb-0">
+            <i class="bi bi-info-circle"></i> Sobre as Equipes
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <h6><i class="bi bi-pc-display text-primary"></i> Equipe PC</h6>
+                <p class="small text-muted">Resolve problemas de hardware e desktops, como computadores lentos, travamentos, manutenção de equipamentos.</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <h6><i class="bi bi-printer text-info"></i> Equipe Impressora</h6>
+                <p class="small text-muted">Cuida de impressoras, scanners e equipamentos de impressão. Resolve atolamentos, problemas de conexão e manutenção.</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <h6><i class="bi bi-router text-success"></i> Equipe Rede</h6>
+                <p class="small text-muted">Gerencia roteadores, switches, conexões de rede e internet. Resolve problemas de conectividade e velocidade.</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <h6><i class="bi bi-code-slash text-warning"></i> Equipe Software</h6>
+                <p class="small text-muted">Resolve problemas com sistemas, aplicativos, instalações de software e acesso a plataformas internas.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Voltar ao Dashboard
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket #{{ ticket.id }} - Sistema de Tickets{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Detalhes do Ticket -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-ticket-detailed"></i> Ticket #{{ ticket.id }}
+                </h5>
+                <span class="badge bg-light text-dark">{{ ticket.status.value }}</span>
+            </div>
+            <div class="card-body">
+                <h4 class="card-title">{{ ticket.titulo }}</h4>
+                <p class="card-text">{{ ticket.descricao }}</p>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-person"></i> <strong>Solicitante:</strong><br>
+                            <small>{{ ticket.solicitante.nome }} ({{ ticket.solicitante.departamento }})</small>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-calendar"></i> <strong>Aberto em:</strong><br>
+                            <small>{{ ticket.data_abertura.strftime('%d/%m/%Y às %H:%M') }}</small>
+                        </p>
+                    </div>
+                    {% if ticket.equipe_atribuida %}
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-people"></i> <strong>Equipe:</strong><br>
+                            <small>{{ ticket.equipe_atribuida.tipo.value }}</small>
+                        </p>
+                    </div>
+                    {% endif %}
+                    {% if ticket.data_fechamento %}
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-check-circle"></i> <strong>Fechado em:</strong><br>
+                            <small>{{ ticket.data_fechamento.strftime('%d/%m/%Y às %H:%M') }}</small>
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat -->
+        <div class="card">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">
+                    <i class="bi bi-chat-dots"></i> Conversas ({{ ticket.mensagens|length }})
+                </h6>
+            </div>
+            <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                {% if ticket.mensagens %}
+                    {% for mensagem in ticket.mensagens %}
+                    <div class="chat-message {% if mensagem.autor.__class__.__name__ == 'Administrador' %}admin{% elif mensagem.autor.__class__.__name__ == 'FuncionarioTI' %}ti{% endif %}">
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong>
+                                <i class="bi bi-person-circle"></i> {{ mensagem.autor.nome }}
+                                {% if mensagem.autor.__class__.__name__ == 'Administrador' %}
+                                <span class="badge bg-success">Admin</span>
+                                {% elif mensagem.autor.__class__.__name__ == 'FuncionarioTI' %}
+                                <span class="badge bg-warning">TI</span>
+                                {% endif %}
+                            </strong>
+                            <small class="text-muted">
+                                {{ mensagem.data_hora.strftime('%d/%m/%Y %H:%M') }}
+                            </small>
+                        </div>
+                        <p class="mb-0">{{ mensagem.conteudo }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-chat" style="font-size: 3rem;"></i>
+                    <p class="mt-2">Nenhuma mensagem ainda</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <form method="POST" action="{{ url_for('enviar_mensagem', ticket_id=ticket.id) }}">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="mensagem" 
+                               placeholder="Digite sua mensagem..." required>
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-send"></i> Enviar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Painel de Ações -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">
+                    <i class="bi bi-gear"></i> Ações
+                </h6>
+            </div>
+            <div class="card-body">
+                <!-- Ações do Administrador -->
+                {% if usuario.__class__.__name__ == 'Administrador' %}
+                    {% if ticket.status.value == 'Aberto' %}
+                    <form method="POST" action="{{ url_for('analisar_ticket', ticket_id=ticket.id) }}" class="mb-2">
+                        <button type="submit" class="btn btn-info w-100">
+                            <i class="bi bi-search"></i> Analisar Ticket
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if ticket.status.value in ['Aberto', 'Em Análise'] %}
+                    <form method="POST" action="{{ url_for('atribuir_ticket', ticket_id=ticket.id) }}" class="mb-2">
+                        <label class="form-label">Atribuir para equipe:</label>
+                        <select name="equipe" class="form-select mb-2" required>
+                            <option value="">Selecione...</option>
+                            {% for equipe in equipes %}
+                            <option value="{{ equipe.tipo.value }}">{{ equipe.tipo.value }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-warning w-100">
+                            <i class="bi bi-people"></i> Atribuir
+                        </button>
+                    </form>
+                    <hr>
+                    {% endif %}
+
+                    {% if ticket.status.value != 'Fechado' and ticket.status.value != 'Arquivado' %}
+                    <form method="POST" action="{{ url_for('fechar_ticket', ticket_id=ticket.id) }}" class="mb-2">
+                        <label class="form-label">Motivo do fechamento:</label>
+                        <input type="text" name="motivo" class="form-control mb-2" 
+                               placeholder="Ex: Problema resolvido">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-check-circle"></i> Fechar Ticket
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <form method="POST" action="{{ url_for('excluir_ticket', ticket_id=ticket.id) }}" 
+                          onsubmit="return confirm('Tem certeza que deseja excluir este ticket?')">
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="bi bi-trash"></i> Excluir Ticket
+                        </button>
+                    </form>
+                {% endif %}
+
+                <!-- Ações do Técnico de TI -->
+                {% if usuario.__class__.__name__ == 'FuncionarioTI' %}
+                    {% if ticket.status.value not in ['Fechado', 'Arquivado'] %}
+                    <form method="POST" action="{{ url_for('fechar_ticket', ticket_id=ticket.id) }}" class="mb-2">
+                        <label class="form-label">Motivo do fechamento:</label>
+                        <input type="text" name="motivo" class="form-control mb-2" 
+                               placeholder="Ex: Problema resolvido" required>
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-check-circle"></i> Fechar Ticket
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    {% if ticket.status.value == 'Fechado' %}
+                    <form method="POST" action="{{ url_for('arquivar_ticket', ticket_id=ticket.id) }}">
+                        <button type="submit" class="btn btn-secondary w-100">
+                            <i class="bi bi-archive"></i> Arquivar Ticket
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    {% if ticket.status.value == 'Arquivado' %}
+                    <div class="alert alert-success mb-0">
+                        <small>
+                            <i class="bi bi-check-circle"></i>
+                            Ticket arquivado com sucesso!
+                        </small>
+                    </div>
+                    {% endif %}
+                {% endif %}
+
+                <!-- Se não tiver permissão -->
+                {% if usuario.__class__.__name__ == 'Funcionario' and usuario.__class__.__name__ != 'Administrador' and usuario.__class__.__name__ != 'FuncionarioTI' %}
+                    <div class="alert alert-info mb-0">
+                        <small>
+                            <i class="bi bi-info-circle"></i>
+                            Aguardando análise do administrador.
+                        </small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Status do Ticket -->
+        <div class="card">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">
+                    <i class="bi bi-flag"></i> Status Atual
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <span class="badge bg-{{ get_cor_status(ticket.status) }} p-3" style="font-size: 1.2rem;">
+                        {{ ticket.status.value }}
+                    </span>
+                </div>
+                <hr>
+                <small class="text-muted">
+                    <strong>Fluxo do Ticket:</strong><br>
+                    1. Aberto<br>
+                    2. Em Análise<br>
+                    3. Atribuído<br>
+                    4. Fechado<br>
+                    5. Arquivado
+                </small>
+            </div>
+        </div>
+
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary w-100 mt-3">
+            <i class="bi bi-arrow-left"></i> Voltar ao Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

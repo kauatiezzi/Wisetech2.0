@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Sistema de Tickets{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </h1>
+        <p class="text-muted">Bem-vindo, {{ usuario.nome }}!</p>
+    </div>
+    {% if usuario.__class__.__name__ == 'Funcionario' %}
+    <div class="col-auto">
+        <a href="{{ url_for('novo_ticket') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Novo Ticket
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Estatísticas -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total de Tickets</h6>
+                        <h2 class="mb-0">{{ total_tickets }}</h2>
+                    </div>
+                    <i class="bi bi-ticket text-primary" style="font-size: 2.5rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card" style="border-left-color: #ffc107;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Tickets Abertos</h6>
+                        <h2 class="mb-0">{{ tickets_abertos }}</h2>
+                    </div>
+                    <i class="bi bi-exclamation-circle text-warning" style="font-size: 2.5rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card" style="border-left-color: #28a745;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Meus Tickets</h6>
+                        <h2 class="mb-0">{{ tickets_meus }}</h2>
+                    </div>
+                    <i class="bi bi-person-check text-success" style="font-size: 2.5rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Tickets -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">
+            <i class="bi bi-list-ul"></i> Todos os Tickets
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if tickets %}
+        <div class="row">
+            {% for ticket in tickets %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card ticket-card" onclick="window.location='{{ url_for('ver_ticket', ticket_id=ticket.id) }}'">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="card-title mb-0">
+                                <i class="bi bi-ticket-detailed"></i> #{{ ticket.id }} {{ ticket.titulo }}
+                            </h6>
+                            <span class="badge bg-{{ get_cor_status(ticket.status) }}">
+                                {{ ticket.status.value }}
+                            </span>
+                        </div>
+                        <p class="card-text text-muted small">
+                            {{ ticket.descricao[:80] }}{% if ticket.descricao|length > 80 %}...{% endif %}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-person"></i> {{ ticket.solicitante.nome }}
+                            </small>
+                            <small class="text-muted">
+                                <i class="bi bi-chat"></i> {{ ticket.mensagens|length }}
+                            </small>
+                        </div>
+                        {% if ticket.equipe_atribuida %}
+                        <small class="text-muted d-block mt-2">
+                            <i class="bi bi-people"></i> {{ ticket.equipe_atribuida.tipo.value }}
+                        </small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+            <p class="text-muted mt-3">Nenhum ticket encontrado</p>
+            {% if usuario.__class__.__name__ == 'Funcionario' %}
+            <a href="{{ url_for('novo_ticket') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Criar Primeiro Ticket
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
